@@ -1,0 +1,4 @@
+crewai[google-genai]==1.15.55
+streamlit==1.69.0
+ddgs==9.16.1
+markdown>=3.7,<4
