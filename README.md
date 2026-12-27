@@ -13,6 +13,7 @@ ai-research-agent/
 ├── config.py                   # models and limits (edit here)
 ├── styles.py                   # colours and header
 ├── export.py                   # download files
+├── quiz.py                     # quiz mode for chemistry teachers
 ├── requirements.txt            # libraries
 ├── README.md
 ├── .gitignore                  # keeps your key off GitHub
@@ -20,6 +21,10 @@ ai-research-agent/
     ├── config.toml             # theme
     └── secrets.toml.example    # shows where the key goes
 ```
+
+**Quiz tab:** creates chemistry quizzes for classes 9 to 12, with a student paper and an
+answer key. It uses no web search and does not know the FBISE syllabus, so paste the learning
+outcomes and check every answer.
 
 ## Step 1: Get a free Gemini key
 1. Open https://aistudio.google.com/apikey and sign in with Google.

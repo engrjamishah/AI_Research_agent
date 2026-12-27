@@ -101,6 +101,21 @@ def is_key_error(error: Exception) -> bool:
     return code in (401, 403) or (code == 400 and "api key" in str(error).lower())
 
 
+def note_failure(error: Exception, model: str, on_update, blocked: dict) -> None:
+    """Stop on a bad key. Otherwise rest the model if needed and carry on."""
+    if is_key_error(error):
+        raise ResearchError("Google rejected the API key. Please check it.") from error
+    logging.warning("Model %s failed: %s", model, error)
+    code = getattr(error, "code", None)
+    if code == 429:
+        # Daily limits need a long pause, per-minute limits a short one
+        pause = 3600 if "perday" in str(error).lower() else 60
+        blocked[model] = time.time() + pause
+    elif code == 404:
+        blocked[model] = time.time() + 3600
+    on_update(f"⚠️ {model} is unavailable right now, switching model…")
+
+
 def research(
     topic: str,
     depth: str,
@@ -124,17 +139,7 @@ def research(
         try:
             text = run_crew(topic, model, api_key, depth, tool)
         except Exception as error:
-            if is_key_error(error):
-                raise ResearchError("Google rejected the API key. Please check it.") from error
-            logging.warning("Model %s failed: %s", model, error)
-            code = getattr(error, "code", None)
-            if code == 429:
-                # Daily limits need a long pause, per-minute limits a short one
-                pause = 3600 if "perday" in str(error).lower() else 60
-                blocked[model] = time.time() + pause
-            elif code == 404:
-                blocked[model] = time.time() + 3600
-            on_update(f"⚠️ {model} is unavailable right now, switching model…")
+            note_failure(error, model, on_update, blocked)
             continue
 
         if not tool.sources:
