@@ -13,7 +13,12 @@ from config import CACHE_HOURS, COOLDOWN_SECONDS, DEPTHS, MAX_PARALLEL_RUNS
 from export import to_html, to_markdown
 from styles import CSS, HERO
 
-st.set_page_config(page_title="AI Research Agent", page_icon="🔬", layout="centered")
+st.set_page_config(
+    page_title="AI Research Agent",
+    page_icon="🔬",
+    layout="centered",
+    initial_sidebar_state="collapsed",
+)
 st.markdown(CSS, unsafe_allow_html=True)
 
 
